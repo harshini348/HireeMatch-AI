@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireMatch AI — Resume–Job Matcher</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --good: #0f766e;
+      --good-bg: #ccfbf1;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #be123c;
+      --bad-bg: #ffe4e6;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+    label.upload-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px dashed #93c5fd;
+      background: #eff6ff;
+    }
+    label.upload-btn input { display: none; }
+    textarea {
+      width: 100%;
+      min-height: 230px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font: 0.88rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      background: #fcfdff;
+    }
+    textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+    .actions-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .error-msg {
+      color: var(--bad);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    #results { margin-top: 26px; display: none; }
+    .score-hero {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 640px) { .score-hero { grid-template-columns: 1fr; } }
+    .score-ring {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      background: conic-gradient(var(--primary) 0%, #e2e8f0 0%);
+      position: relative;
+    }
+    .score-ring-inner {
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-value { font-size: 2.1rem; font-weight: 800; line-height: 1.05; }
+    .score-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .band-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--good-bg);
+      color: var(--good);
+      margin-bottom: 8px;
+    }
+    .summary-text { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+    .factor-row { margin-bottom: 13px; }
+    .factor-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .bar-bg {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .factor-detail { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    .chip.matched { background: var(--good-bg); color: var(--good); }
+    .chip.missing { background: var(--bad-bg); color: var(--bad); }
+    .chip.pref { background: var(--warn-bg); color: var(--warn); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+    .prio-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .prio-High { background: var(--bad-bg); color: var(--bad); }
+    .prio-Medium { background: var(--warn-bg); color: var(--warn); }
+    .prio-Low { background: #e2e8f0; color: #334155; }
+    .meta-line { font-size: 0.84rem; color: var(--muted); margin: 4px 0; }
+    .section-spacer { margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>HireMatch AI</h1>
+        <p>Interpretable NLP &amp; ML resume–job matching, skill gap analysis, and compatibility scoring</p>
+      </div>
+      <div class="toolbar">
+        <button id="loadSampleBtn" type="button">Load Sample Match</button>
+        <button id="clearBtn" type="button">Clear</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>Candidate Resume</h2>
+          <label class="upload-btn">
+            Upload File
+            <input id="resumeFile" type="file" accept=".txt,.md,.pdf,.docx" />
+          </label>
+        </div>
+        <textarea id="resumeText" placeholder="Paste resume text here (or upload .txt / .md)..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Job Description</h2>
+          <label class="upload-btn">
+            Upload File
+            <input id="jdFile" type="file" accept=".txt,.md,.pdf,.docx" />
+          </label>
+        </div>
+        <textarea id="jdText" placeholder="Paste job description text here (or upload .txt / .md)..."></textarea>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button id="analyzeBtn" class="primary" type="button">Analyze Match</button>
+      <button id="downloadJsonBtn" type="button" style="display:none;">Download JSON Report</button>
+      <span id="errorBox" class="error-msg"></span>
+    </div>
+
+    <div id="results">
+      <div class="card score-hero">
+        <div class="score-ring" id="scoreRing">
+          <div class="score-ring-inner">
+            <div class="score-value" id="scoreValue">0</div>
+            <div class="score-sub">OUT OF 100</div>
+          </div>
+        </div>
+        <div>
+          <span class="band-pill" id="bandPill">—</span>
+          <h2 id="matchHeading">Compatibility Overview</h2>
+          <p class="summary-text" id="explanationSummary"></p>
+          <p class="meta-line" id="modelMeta"></p>
+        </div>
+      </div>
+
+      <div class="grid-2 section-spacer">
+        <div class="card">
+          <h2>Factor Breakdown</h2>
+          <div id="factorsList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Skill Gap Analysis</h2>
+          <div class="meta-line" id="coverageMeta"></div>
+          <div style="margin-top:10px;">
+            <strong>Matched Required</strong>
+            <div class="chips" id="matchedReq"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <strong>Missing Required</strong>
+            <div class="chips" id="missingReq"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <strong>Matched Preferred</strong>
+            <div class="chips" id="matchedPref"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <strong>Missing Preferred</strong>
+            <div class="chips" id="missingPref"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-spacer">
+        <h2>Learning Priority Roadmap</h2>
+        <div id="prioritiesWrap"></div>
+      </div>
+
+      <div class="grid-2 section-spacer">
+        <div class="card">
+          <h2>Extracted Resume Snapshot</h2>
+          <div id="candidateSnapshot"></div>
+        </div>
+        <div class="card">
+          <h2>Extracted Job Snapshot</h2>
+          <div id="jobSnapshot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const resumeEl = document.getElementById("resumeText");
+    const jdEl = document.getElementById("jdText");
+    const errorBox = document.getElementById("errorBox");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+    let latestResult = null;
+
+    function setBandStyle(band, score) {
+      const pill = document.getElementById("bandPill");
+      const ring = document.getElementById("scoreRing");
+      let fg = "#0f766e", bg = "#ccfbf1";
+      if (score < 45) { fg = "#be123c"; bg = "#ffe4e6"; }
+      else if (score < 65) { fg = "#b45309"; bg = "#fef3c7"; }
+      else if (score < 80) { fg = "#1d4ed8"; bg = "#dbeafe"; }
+      pill.textContent = band;
+      pill.style.color = fg;
+      pill.style.background = bg;
+      ring.style.background = `conic-gradient(${fg} ${score}%, #e2e8f0 ${score}%)`;
+    }
+
+    function renderChips(containerId, items, cls) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      if (!items || items.length === 0) {
+        const span = document.createElement("span");
+        span.className = "meta-line";
+        span.textContent = "None";
+        el.appendChild(span);
+        return;
+      }
+      items.forEach(item => {
+        const chip = document.createElement("span");
+        chip.className = `chip ${cls}`;
+        chip.textContent = item;
+        el.appendChild(chip);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => (
+        {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]
+      ));
+    }
+
+    function renderResult(data) {
+      latestResult = data;
+      document.getElementById("results").style.display = "block";
+      downloadJsonBtn.style.display = "inline-block";
+
+      const score = Number(data.compatibility_score || 0);
+      document.getElementById("scoreValue").textContent = score.toFixed(1);
+      setBandStyle(data.band, score);
+      document.getElementById("matchHeading").textContent =
+        `${data.candidate.title || "Resume"}  →  ${data.job.title || "Target Role"}`;
+      document.getElementById("explanationSummary").textContent = data.explanation_summary;
+      document.getElementById("modelMeta").textContent =
+        `Model: ${data.model_prediction.model_name} | Raw ML probability: ${(data.model_prediction.match_probability * 100).toFixed(1)}%`;
+
+      const factorsEl = document.getElementById("factorsList");
+      factorsEl.innerHTML = data.factors.map(f => `
+        <div class="factor-row">
+          <div class="factor-top">
+            <span>${escapeHtml(f.name)} (${Math.round(f.weight * 100)}%)</span>
+            <span>${f.score_out_of_100.toFixed(1)}/100 (+${f.weighted_points.toFixed(1)} pts)</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, f.score_out_of_100)}%;"></div></div>
+          <div class="factor-detail">${escapeHtml(f.detail)}</div>
+        </div>
+      `).join("");
+
+      const gap = data.gap_analysis;
+      document.getElementById("coverageMeta").textContent =
+        `Required coverage: ${Math.round(gap.required_coverage * 100)}% | Preferred coverage: ${Math.round(gap.preferred_coverage * 100)}% | Overall: ${Math.round(gap.overall_coverage * 100)}%`;
+      renderChips("matchedReq", gap.matched_required, "matched");
+      renderChips("missingReq", gap.missing_required, "missing");
+      renderChips("matchedPref", gap.matched_preferred, "matched");
+      renderChips("missingPref", gap.missing_preferred, "pref");
+
+      const prioWrap = document.getElementById("prioritiesWrap");
+      if (!gap.learning_priorities || gap.learning_priorities.length === 0) {
+        prioWrap.innerHTML = `<p class="meta-line">No missing canonical skills detected — great alignment!</p>`;
+      } else {
+        prioWrap.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Priority</th><th>Skill</th><th>Type</th><th>Reasoning &amp; Suggested Action</th></tr>
+            </thead>
+            <tbody>
+              ${gap.learning_priorities.slice(0, 10).map(item => `
+                <tr>
+                  <td><span class="prio-badge prio-${escapeHtml(item.priority_level)}">${escapeHtml(item.priority_level)} (${item.priority_score})</span></td>
+                  <td><strong>${escapeHtml(item.skill)}</strong><br/><span class="meta-line">${escapeHtml(item.category)}</span></td>
+                  <td>${escapeHtml(item.requirement_type)}</td>
+                  <td>${escapeHtml(item.reason)}<br/><span class="meta-line">Next step: ${escapeHtml(item.suggested_action)}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const cand = data.candidate;
+      document.getElementById("candidateSnapshot").innerHTML = `
+        <p class="meta-line"><strong>Estimated experience:</strong> ${cand.experience_years} year(s)</p>
+        <p class="meta-line"><strong>Degrees:</strong> ${(cand.entities.degrees || []).join(", ") || "Unspecified"}</p>
+        <p class="meta-line"><strong>Normalized skills (${cand.skills.length}):</strong> ${escapeHtml(cand.skills.join(", ") || "None")}</p>
+        <p class="meta-line"><strong>Certifications:</strong> ${escapeHtml((cand.entities.certifications || []).join(", ") || "None")}</p>
+      `;
+      const job = data.job;
+      document.getElementById("jobSnapshot").innerHTML = `
+        <p class="meta-line"><strong>Requested experience:</strong> ${job.experience_explicit ? job.experience_years + "+ year(s)" : "Not specified"}</p>
+        <p class="meta-line"><strong>Requested degree:</strong> ${(job.entities.degrees || []).join(", ") || "Unspecified"}</p>
+        <p class="meta-line"><strong>Required skills (${job.required_skills.length}):</strong> ${escapeHtml(job.required_skills.join(", ") || "None")}</p>
+        <p class="meta-line"><strong>Preferred skills (${job.preferred_skills.length}):</strong> ${escapeHtml(job.preferred_skills.join(", ") || "None")}</p>
+      `;
+    }
+
+    async function handleFileUpload(inputEl, targetTextarea) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      errorBox.textContent = "";
+      if (/\.(txt|md|text)$/i.test(file.name)) {
+        targetTextarea.value = await file.text();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const b64 = String(reader.result).split(",")[1] || "";
+        const resp = await fetch("/api/parse-upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: file.name, content_base64: b64 })
+        });
+        const payload = await resp.json();
+        if (!resp.ok) errorBox.textContent = payload.error || "Could not read file.";
+        else targetTextarea.value = payload.text || "";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("resumeFile").addEventListener("change", e => handleFileUpload(e.target, resumeEl));
+    document.getElementById("jdFile").addEventListener("change", e => handleFileUpload(e.target, jdEl));
+
+    document.getElementById("loadSampleBtn").addEventListener("click", async () => {
+      errorBox.textContent = "";
+      const resp = await fetch("/api/sample");
+      const data = await resp.json();
+      resumeEl.value = data.resume_text || "";
+      jdEl.value = data.jd_text || "";
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      resumeEl.value = "";
+      jdEl.value = "";
+      errorBox.textContent = "";
+      document.getElementById("results").style.display = "none";
+      downloadJsonBtn.style.display = "none";
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      errorBox.textContent = "";
+      const resume_text = resumeEl.value.trim();
+      const jd_text = jdEl.value.trim();
+      if (!resume_text || !jd_text) {
+        errorBox.textContent = "Please paste or upload both a resume and a job description.";
+        return;
+      }
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analyzing...";
+      try {
+        const resp = await fetch("/api/match", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resume_text, jd_text })
+        });
+        const data = await resp.json();
+        if (!resp.ok) errorBox.textContent = data.error || "Analysis failed.";
+        else renderResult(data);
+      } catch (err) {
+        errorBox.textContent = "Network error communicating with local HireMatch server.";
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Analyze Match";
+      }
+    });
+
+    downloadJsonBtn.addEventListener("click", () => {
+      if (!latestResult) return;
+      const blob = new Blob([JSON.stringify(latestResult, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hirematch_report.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

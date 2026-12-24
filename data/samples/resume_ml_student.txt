@@ -1,0 +1,23 @@
+Riya Sharma
+Computer Science (AI & ML) Senior Student
+Email: riya.sharma@example.com | GitHub: https://github.com/riyasharma-ml | LinkedIn: https://linkedin.com/in/riyasharma-ml
+
+Summary
+Final-year Computer Science (AI & ML) student with 1 year of hands-on internship and research experience building NLP, recommendation, and ML systems in Python.
+
+Skills
+Python, SQL, ML, NLP, sklearn, PyTorch, Pandas, NumPy, Matplotlib, Seaborn, FastAPI, Git, JS, React, PostgreSQL
+
+Experience
+Machine Learning Intern | Aperture AI | May 2025 - Present
+- Built a resume parsing and TF-IDF ranking prototype improving top-3 shortlist precision from 0.61 to 0.78.
+- Deployed a lightweight FastAPI inference endpoint with automated pytest unit tests.
+
+Undergraduate Research Assistant | Northbridge Engineering College | Jan 2025 - May 2025
+- Evaluated text classification baselines (Logistic Regression, SVM, SVD) on imbalanced corpora using F1 and PR-AUC.
+
+Education
+B.Tech in Computer Science (AI & ML), Northbridge Engineering College (2026)
+
+Certifications
+DeepLearning.AI Natural Language Processing Specialization Certificate

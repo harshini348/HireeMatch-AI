@@ -1,0 +1,13 @@
+# Core runtime dependencies (lightweight, offline-friendly, reproducible)
+numpy>=1.24,<3.0
+pandas>=2.0,<4.0
+scikit-learn>=1.3,<2.0
+scipy>=1.10,<2.0
+joblib>=1.3,<2.0
+matplotlib>=3.7,<4.0
+
+# Optional enhancements (uncomment if needed):
+# pypdf>=4.0          # PDF resume/JD upload parsing
+# python-docx>=1.1    # DOCX resume/JD upload parsing
+# pytest>=8.0         # Alternate test runner (unittest works out of the box)
+# sentence-transformers>=2.6  # Optional neural dense embeddings backend

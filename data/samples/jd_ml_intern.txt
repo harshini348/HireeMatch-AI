@@ -1,0 +1,21 @@
+Machine Learning Engineer Intern
+Company: Helios Labs
+
+About the Role
+Join our Applied AI team to build, evaluate, and ship NLP and ranking features for our developer productivity platform.
+
+Required Qualifications
+- 0+ years of experience (final-year BS/MS students or recent graduates welcome).
+- Bachelor's degree in Computer Science, Data Science, AI & ML, or related quantitative field.
+- Strong proficiency in Python, Machine Learning, scikit-learn, and Natural Language Processing.
+- Experience with Pandas, NumPy, SQL, and Git version control.
+- Familiarity with Docker and writing unit tests.
+
+Preferred Qualifications
+- Nice to have: PyTorch, Hugging Face Transformers, FastAPI, MLflow, or AWS.
+- Exposure to Recommendation Systems or Large Language Models is a bonus.
+
+Responsibilities
+- Clean, preprocess, and analyze noisy text datasets.
+- Benchmark baseline models against supervised rankers using NDCG@K and precision/recall.
+- Collaborate with backend engineers to expose reproducible model APIs.

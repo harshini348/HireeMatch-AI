@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireMatch AI &mdash; AI-Powered Resume Intelligence</title>
+  <style>
+    :root {
+      --bg-deep: #080B18;
+      --bg-elevated: #0D1326;
+      --card: rgba(17, 24, 43, 0.78);
+      --card-solid: #11182B;
+      --card-inner: rgba(10, 15, 30, 0.72);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(139, 92, 246, 0.38);
+
+      --text: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --muted: #94A3B8;
+      --muted-dim: #64748B;
+
+      --purple: #8B5CF6;
+      --violet: #A855F7;
+      --indigo: #6366F1;
+      --blue: #60A5FA;
+      --blue-deep: #3B82F6;
+
+      --grad-primary: linear-gradient(135deg, #7C3AED 0%, #9333EA 52%, #4F46E5 100%);
+      --grad-accent: linear-gradient(90deg, #A855F7 0%, #7C3AED 45%, #60A5FA 100%);
+
+      --green: #34D399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.32);
+
+      --red: #FB7185;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --red-border: rgba(251, 113, 133, 0.34);
+
+      --amber: #FBBF24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.32);
+
+      --blue-bg: rgba(59, 130, 246, 0.15);
+      --blue-border: rgba(96, 165, 250, 0.34);
+
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 45px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-glow: 0 10px 30px rgba(124, 58, 237, 0.35);
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-deep);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+      color: var(--text);
+      line-height: 1.55;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse 72% 48% at 12% -6%, rgba(124, 58, 237, 0.28), transparent 62%),
+        radial-gradient(ellipse 64% 46% at 88% 0%, rgba(59, 130, 246, 0.20), transparent 60%),
+        radial-gradient(ellipse 56% 40% at 50% 96%, rgba(168, 85, 247, 0.14), transparent 65%),
+        radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+      background-size: auto, auto, auto, 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0A0F1F; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.58); }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 22px 72px;
+    }
+
+    /* Header / Navbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      margin-bottom: 26px;
+      background: rgba(17, 24, 43, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--grad-primary);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .brand-mark svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .brand-ai {
+      background: var(--grad-accent);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-text p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(8, 11, 24, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: color var(--transition), background var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(139, 92, 246, 0.16);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(23, 32, 56, 0.85);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    button svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    button:hover:not(:disabled) {
+      color: var(--text);
+      background: rgba(36, 48, 82, 0.95);
+      border-color: rgba(139, 92, 246, 0.45);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:focus-visible,
+    label.upload-btn:focus-within,
+    textarea:focus-visible {
+      outline: 2px solid rgba(168, 85, 247, 0.72);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--grad-primary);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      color: #FFFFFF;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 13px 28px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 52%, #6366F1 100%);
+      border-color: rgba(221, 214, 254, 0.55);
+      box-shadow: 0 14px 36px rgba(139, 92, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transform: translateY(-2px);
+    }
+
+    button.ghost-download {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid var(--blue-border);
+      color: #BFDBFE;
+      padding: 12px 20px;
+      border-radius: 12px;
+    }
+
+    button.ghost-download:hover:not(:disabled) {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(147, 197, 253, 0.65);
+      color: #FFFFFF;
+    }
+
+    button.danger-soft:hover:not(:disabled) {
+      border-color: var(--red-border);
+      color: #FECDD3;
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    button:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    .btn-spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #FFFFFF;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    button.loading .btn-spinner { display: inline-block; }
+    button.loading .btn-icon { display: none; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Hero intro band */
+    .workspace-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 0 2px;
+    }
+
+    .workspace-intro h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .workspace-intro p {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #C4B5FD;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .card:hover {
+      border-color: rgba(139, 92, 246, 0.28);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-badge {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      color: #C4B5FD;
+    }
+
+    .icon-badge.blue {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+      color: #93C5FD;
+    }
+
+    .icon-badge.green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .icon-badge svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    label.upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #DDD6FE;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      background: rgba(139, 92, 246, 0.14);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    label.upload-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    label.upload-btn:hover {
+      background: rgba(139, 92, 246, 0.26);
+      border-color: rgba(167, 139, 250, 0.72);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    label.upload-btn input {
+      display: none;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 248px;
+      resize: vertical;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 14px 15px;
+      font: 0.85rem/1.55 "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #E2E8F0;
+      background: rgba(7, 11, 24, 0.86);
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    textarea::placeholder {
+      color: var(--muted-dim);
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: rgba(139, 92, 246, 0.68);
+      background: rgba(8, 12, 27, 0.96);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--muted-dim);
+    }
+
+    /* Action Bar */
+    .actions-row {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .error-msg {
+      width: 100%;
+      text-align: center;
+      color: #FECDD3;
+      font-size: 0.88rem;
+      font-weight: 500;
+      min-height: 0;
+    }
+
+    .error-msg:not(:empty) {
+      max-width: 680px;
+      margin: 4px auto 0;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+    }
+
+    /* Results Container */
+    #results {
+      margin-top: 30px;
+      display: none;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-spacer {
+      margin-top: 22px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    /* Compatibility Hero */
+    .score-hero {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 30px;
+      align-items: center;
+      padding: 28px 30px;
+      background:
+        radial-gradient(ellipse 60% 100% at 15% 50%, rgba(124, 58, 237, 0.22), transparent 72%),
+        radial-gradient(ellipse 50% 90% at 90% 20%, rgba(59, 130, 246, 0.14), transparent 70%),
+        var(--card);
+      border-color: rgba(139, 92, 246, 0.28);
+    }
+
+    .score-ring {
+      position: relative;
+      width: 192px;
+      height: 192px;
+      border-radius: 50%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 24px rgba(139, 92, 246, 0.32));
+    }
+
+    .score-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .score-track {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.16);
+      stroke-width: 12;
+    }
+
+    .score-arc {
+      fill: none;
+      stroke: url(#scoreGradient);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 502.65;
+      stroke-dashoffset: 502.65;
+      transition: stroke-dashoffset 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .score-ring-inner {
+      position: relative;
+      z-index: 1;
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 25%, #1A2340 0%, #0D1326 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 16px rgba(2, 6, 23, 0.65);
+    }
+
+    .score-value {
+      font-size: 2.55rem;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #FFFFFF 10%, #DDD6FE 55%, #93C5FD 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .score-sub {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .band-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .summary-text {
+      margin: 10px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .meta-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+    .model-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: #BFDBFE;
+      background: rgba(59, 130, 246, 0.10);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Factor Breakdown -- individual dark glass cards */
+    .factors-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .factor-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .factor-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .factor-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .factor-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .factor-weight {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #DDD6FE;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.30);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .factor-score-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .factor-score-big {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .factor-pts {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    .bar-bg {
+      height: 8px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background: var(--grad-accent);
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .factor-detail {
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: auto;
+    }
+
+    /* Skill Gap Analysis */
+    .coverage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      margin: 12px 0 18px;
+      border-radius: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .skill-bucket {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .skill-bucket-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .bucket-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .bucket-dot.green { background: var(--green); box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+    .bucket-dot.red { background: var(--red); box-shadow: 0 0 8px rgba(251, 113, 133, 0.7); }
+    .bucket-dot.amber { background: var(--amber); box-shadow: 0 0 8px rgba(251, 191, 36, 0.7); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-secondary);
+      transition: transform var(--transition);
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+    }
+
+    .chip.matched {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #6EE7B7;
+    }
+
+    .chip.missing {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #FDA4AF;
+    }
+
+    .chip.pref {
+      background: rgba(244, 63, 94, 0.10);
+      border-color: rgba(244, 114, 182, 0.34);
+      color: #F9A8D4;
+    }
+
+    .chip.neutral {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(129, 140, 248, 0.28);
+      color: #C7D2FE;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+    }
+
+    /* Roadmap Table */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+    }
+
+    table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      transition: background var(--transition);
+    }
+
+    tbody tr:hover {
+      background: rgba(139, 92, 246, 0.06);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      background: rgba(17, 24, 43, 0.92);
+      white-space: nowrap;
+    }
+
+    .prio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid transparent;
+    }
+
+    .prio-High {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #FDA4AF;
+    }
+
+    .prio-Medium {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #FCD34D;
+    }
+
+    .prio-Low {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+      color: #93C5FD;
+    }
+
+    .type-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.72);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .type-pill.required {
+      color: #E9D5FF;
+      border-color: rgba(168, 85, 247, 0.35);
+      background: rgba(168, 85, 247, 0.14);
+    }
+
+    .roadmap-skill {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .roadmap-reason {
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .roadmap-action {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.09);
+      border-left: 2px solid var(--blue);
+      color: #BFDBFE;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    /* Snapshots */
+    .snapshot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .snapshot-item {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+
+    .snapshot-key {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .snapshot-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .site-footer {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted-dim);
+      font-size: 0.8rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1060px) {
+      .factors-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 880px) {
+      .nav-links {
+        display: none;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .factors-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 14px 14px 52px;
+      }
+      .topbar {
+        padding: 14px;
+      }
+      .toolbar {
+        width: 100%;
+      }
+      .toolbar button {
+        flex: 1 1 auto;
+      }
+      .card {
+        padding: 16px;
+      }
+      .score-hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 20px;
+        padding: 22px 18px;
+      }
+      .model-meta-pill {
+        justify-content: center;
+      }
+      .factors-grid,
+      .skill-grid {
+        grid-template-columns: 1fr;
+      }
+      .actions-row button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 17V7L9.5 13L14 7V17" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17.5 6.5L18.6 9.4L21.5 10.5L18.6 11.6L17.5 14.5L16.4 11.6L13.5 10.5L16.4 9.4L17.5 6.5Z" fill="#E0E7FF"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>HireMatch <span class="brand-ai">AI</span></h1>
+          <p>AI-Powered Resume Intelligence</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Dashboard sections">
+        <a href="#workspace">Workspace</a>
+        <a href="#score-section">Score</a>
+        <a href="#factors-section">Factors</a>
+        <a href="#skills-section">Skill Gap</a>
+        <a href="#roadmap-section">Roadmap</a>
+      </nav>
+
+      <div class="toolbar">
+        <button id="loadSampleBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+          Load Sample Match
+        </button>
+        <button id="clearBtn" class="danger-soft" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+          Clear
+        </button>
+      </div>
+    </header>
+
+    <section id="workspace">
+      <div class="workspace-intro">
+        <div>
+          <h2>Match Workspace</h2>
+          <p>Paste or upload a candidate resume and target job description to run NLP extraction, ML ranking, and skill-gap diagnostics.</p>
+        </div>
+        <span class="status-chip"><span class="status-dot"></span>Midnight AI &middot; Local Engine Ready</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <div class="icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </div>
+              <div>
+                <h2>Candidate Resume</h2>
+                <p class="card-subtitle">Supports .txt, .md, .pdf, .docx</p>
+              </div>
+            </div>
+            <label class="upload-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Upload File
+              <input id="resumeFile" type="file" accept=".txt,.md,.pdf,.docx" />
+            </label>
+          </div>
+          <textarea id="resumeText" placeholder="Paste resume text here (or upload .txt / .md / .pdf / .docx)..."></textarea>
+          <div class="input-footer">
+            <span id="resumeFileHint">No file selected</span>
+            <span id="resumeCharCount">0 chars</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <div class="icon-badge blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+              </div>
+              <div>
+                <h2>Job Description</h2>
+                <p class="card-subtitle">Supports .txt, .md, .pdf, .docx</p>
+              </div>
+            </div>
+            <label class="upload-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Upload File
+              <input id="jdFile" type="file" accept=".txt,.md,.pdf,.docx" />
+            </label>
+          </div>
+          <textarea id="jdText" placeholder="Paste job description text here (or upload .txt / .md / .pdf / .docx)..."></textarea>
+          <div class="input-footer">
+            <span id="jdFileHint">No file selected</span>
+            <span id="jdCharCount">0 chars</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="analyzeBtn" class="primary" type="button">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+          </svg>
+          <span id="analyzeBtnLabel">Analyze Match</span>
+        </button>
+
+        <button id="downloadJsonBtn" class="ghost-download" type="button" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download JSON Report
+        </button>
+
+        <div id="errorBox" class="error-msg" role="alert"></div>
+      </div>
+    </section>
+
+    <div id="results">
+      <!-- Compatibility Score Hero -->
+      <section id="score-section" class="card score-hero">
+        <div class="score-ring" id="scoreRing">
+          <svg class="score-svg" viewBox="0 0 192 192" aria-hidden="true">
+            <defs>
+              <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#A855F7" />
+                <stop offset="52%" stop-color="#7C3AED" />
+                <stop offset="100%" stop-color="#60A5FA" />
+              </linearGradient>
+            </defs>
+            <circle class="score-track" cx="96" cy="96" r="80"></circle>
+            <circle class="score-arc" id="scoreArc" cx="96" cy="96" r="80"></circle>
+          </svg>
+          <div class="score-ring-inner">
+            <div class="score-value" id="scoreValue">0.0</div>
+            <div class="score-sub">OUT OF 100</div>
+          </div>
+        </div>
+
+        <div>
+          <span class="band-pill" id="bandPill">&mdash;</span>
+          <h2 class="hero-title" id="matchHeading">Compatibility Overview</h2>
+          <p class="summary-text" id="explanationSummary"></p>
+          <div class="model-meta-pill" id="modelMeta"></div>
+        </div>
+      </section>
+
+      <!-- Factor Breakdown -->
+      <section id="factors-section" class="card section-spacer">
+        <div class="section-label">
+          <div class="card-title-group">
+            <div class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </div>
+            <div>
+              <h2>Factor Breakdown</h2>
+              <p class="card-subtitle">Weighted contributions to the final 0&ndash;100 compatibility score</p>
+            </div>
+          </div>
+        </div>
+        <div id="factorsList" class="factors-grid"></div>
+      </section>
+
+      <!-- Skill Gap Analysis -->
+      <section id="skills-section" class="card section-spacer">
+        <div class="card-title-group">
+          <div class="icon-badge green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Skill Gap Analysis</h2>
+            <p class="card-subtitle">Canonical comparison of candidate skills against job requirements</p>
+          </div>
+        </div>
+
+        <div class="coverage-bar" id="coverageMeta"></div>
+
+        <div class="skill-grid">
+          <div class="skill-bucket">
+            <div class="skill-bucket-label"><span class="bucket-dot green"></span>Matched Required</div>
+            <div class="chips" id="matchedReq"></div>
+          </div>
+          <div class="skill-bucket">
+            <div class="skill-bucket-label"><span class="bucket-dot red"></span>Missing Required</div>
+            <div class="chips" id="missingReq"></div>
+          </div>
+          <div class="skill-bucket">
+            <div class="skill-bucket-label"><span class="bucket-dot green"></span>Matched Preferred</div>
+            <div class="chips" id="matchedPref"></div>
+          </div>
+          <div class="skill-bucket">
+            <div class="skill-bucket-label"><span class="bucket-dot amber"></span>Missing Preferred</div>
+            <div class="chips" id="missingPref"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Learning Priority Roadmap -->
+      <section id="roadmap-section" class="card section-spacer">
+        <div class="section-label">
+          <div class="card-title-group">
+            <div class="icon-badge blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                <polyline points="17 6 23 6 23 12"/>
+              </svg>
+            </div>
+            <div>
+              <h2>Learning Priority Roadmap</h2>
+              <p class="card-subtitle">Missing skills ordered by tier, taxonomy weight, IDF rarity, and prerequisite readiness</p>
+            </div>
+          </div>
+        </div>
+        <div id="prioritiesWrap"></div>
+      </section>
+
+      <!-- Snapshots -->
+      <section class="grid-2 section-spacer">
+        <div class="card">
+          <div class="card-title-group" style="margin-bottom: 12px;">
+            <div class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <h2>Extracted Resume Snapshot</h2>
+              <p class="card-subtitle">Structured entities and normalized skills</p>
+            </div>
+          </div>
+          <div id="candidateSnapshot"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-group" style="margin-bottom: 12px;">
+            <div class="icon-badge blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <div>
+              <h2>Extracted Job Snapshot</h2>
+              <p class="card-subtitle">Parsed requirements, experience, and degree targets</p>
+            </div>
+          </div>
+          <div id="jobSnapshot"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <span>HireMatch AI &middot; Midnight AI Interface</span>
+      <span>Interpretable NLP &amp; ML Matching &middot; Runs locally with zero external API calls</span>
+    </footer>
+  </div>
+
+  <script>
+    const resumeEl = document.getElementById("resumeText");
+    const jdEl = document.getElementById("jdText");
+    const errorBox = document.getElementById("errorBox");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const analyzeBtnLabel = document.getElementById("analyzeBtnLabel");
+    const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+    const resumeFileHint = document.getElementById("resumeFileHint");
+    const jdFileHint = document.getElementById("jdFileHint");
+    const resumeCharCount = document.getElementById("resumeCharCount");
+    const jdCharCount = document.getElementById("jdCharCount");
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 80;
+    let latestResult = null;
+
+    function updateCharCounts() {
+      resumeCharCount.textContent = `${resumeEl.value.length.toLocaleString()} chars`;
+      jdCharCount.textContent = `${jdEl.value.length.toLocaleString()} chars`;
+    }
+
+    resumeEl.addEventListener("input", updateCharCounts);
+    jdEl.addEventListener("input", updateCharCounts);
+
+    function setBandStyle(band, score) {
+      const pill = document.getElementById("bandPill");
+      const arc = document.getElementById("scoreArc");
+      const grad = document.getElementById("scoreGradient");
+      const stops = grad ? grad.querySelectorAll("stop") : [];
+
+      let fg = "#6EE7B7", bg = "rgba(16, 185, 129, 0.14)", bd = "rgba(52, 211, 153, 0.36)";
+      let c1 = "#A855F7", c2 = "#7C3AED", c3 = "#60A5FA";
+      if (score < 45) {
+        fg = "#FDA4AF"; bg = "rgba(244, 63, 94, 0.14)"; bd = "rgba(251, 113, 133, 0.38)";
+        c1 = "#F43F5E"; c2 = "#EC4899"; c3 = "#A855F7";
+      } else if (score < 65) {
+        fg = "#FCD34D"; bg = "rgba(245, 158, 11, 0.14)"; bd = "rgba(251, 191, 36, 0.36)";
+        c1 = "#F59E0B"; c2 = "#A855F7"; c3 = "#7C3AED";
+      } else if (score < 80) {
+        fg = "#93C5FD"; bg = "rgba(59, 130, 246, 0.16)"; bd = "rgba(96, 165, 250, 0.38)";
+        c1 = "#8B5CF6"; c2 = "#6366F1"; c3 = "#60A5FA";
+      }
+
+      pill.textContent = band;
+      pill.style.color = fg;
+      pill.style.background = bg;
+      pill.style.borderColor = bd;
+
+      if (stops.length === 3) {
+        stops[0].setAttribute("stop-color", c1);
+        stops[1].setAttribute("stop-color", c2);
+        stops[2].setAttribute("stop-color", c3);
+      }
+
+      const clamped = Math.max(0, Math.min(100, score));
+      const targetOffset = RING_CIRCUMFERENCE * (1 - clamped / 100);
+      arc.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+      arc.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          arc.style.strokeDashoffset = String(targetOffset);
+        });
+      });
+    }
+
+    function animateScoreNumber(targetScore) {
+      const el = document.getElementById("scoreValue");
+      const duration = 700;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = (targetScore * eased).toFixed(1);
+        if (progress < 1) requestAnimationFrame(tick);
+        else el.textContent = targetScore.toFixed(1);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function renderChips(containerId, items, cls) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      if (!items || items.length === 0) {
+        const span = document.createElement("span");
+        span.className = "meta-line";
+        span.textContent = "None";
+        el.appendChild(span);
+        return;
+      }
+      items.forEach(item => {
+        const chip = document.createElement("span");
+        chip.className = `chip ${cls}`;
+        chip.textContent = item;
+        el.appendChild(chip);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => (
+        {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]
+      ));
+    }
+
+    function renderSkillTags(items) {
+      if (!items || items.length === 0) return `<span class="meta-line">None</span>`;
+      return `<div class="chips" style="margin-top:6px;">${items.map(s => `<span class="chip neutral">${escapeHtml(s)}</span>`).join("")}</div>`;
+    }
+
+    function renderResult(data) {
+      latestResult = data;
+      const resultsEl = document.getElementById("results");
+      resultsEl.style.display = "block";
+      downloadJsonBtn.style.display = "inline-flex";
+
+      const score = Number(data.compatibility_score || 0);
+      setBandStyle(data.band, score);
+      animateScoreNumber(score);
+
+      document.getElementById("matchHeading").textContent =
+        `${data.candidate.title || "Resume"}  \u2192  ${data.job.title || "Target Role"}`;
+      document.getElementById("explanationSummary").textContent = data.explanation_summary;
+      document.getElementById("modelMeta").textContent =
+        `Model: ${data.model_prediction.model_name}  |  Raw ML probability: ${(data.model_prediction.match_probability * 100).toFixed(1)}%`;
+
+      const factorsEl = document.getElementById("factorsList");
+      factorsEl.innerHTML = data.factors.map(f => `
+        <div class="factor-card">
+          <div class="factor-header">
+            <span class="factor-name">${escapeHtml(f.name)}</span>
+            <span class="factor-weight">${Math.round(f.weight * 100)}% wt</span>
+          </div>
+          <div class="factor-score-row">
+            <span class="factor-score-big">${f.score_out_of_100.toFixed(1)}<span style="font-size:0.78rem;color:#94A3B8;font-weight:600;">/100</span></span>
+            <span class="factor-pts">+${f.weighted_points.toFixed(1)} pts</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" data-width="${Math.min(100, f.score_out_of_100)}"></div></div>
+          <div class="factor-detail">${escapeHtml(f.detail)}</div>
+        </div>
+      `).join("");
+
+      requestAnimationFrame(() => {
+        factorsEl.querySelectorAll(".bar-fill").forEach(bar => {
+          bar.style.width = `${bar.getAttribute("data-width")}%`;
+        });
+      });
+
+      const gap = data.gap_analysis;
+      document.getElementById("coverageMeta").textContent =
+        `Required coverage: ${Math.round(gap.required_coverage * 100)}%  |  Preferred coverage: ${Math.round(gap.preferred_coverage * 100)}%  |  Overall: ${Math.round(gap.overall_coverage * 100)}%`;
+      renderChips("matchedReq", gap.matched_required, "matched");
+      renderChips("missingReq", gap.missing_required, "missing");
+      renderChips("matchedPref", gap.matched_preferred, "matched");
+      renderChips("missingPref", gap.missing_preferred, "pref");
+
+      const prioWrap = document.getElementById("prioritiesWrap");
+      if (!gap.learning_priorities || gap.learning_priorities.length === 0) {
+        prioWrap.innerHTML = `<p class="meta-line" style="padding: 8px 0;">No missing canonical skills detected \u2014 great alignment!</p>`;
+      } else {
+        prioWrap.innerHTML = `
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Priority</th><th>Skill</th><th>Type</th><th>Reasoning &amp; Suggested Action</th></tr>
+              </thead>
+              <tbody>
+                ${gap.learning_priorities.slice(0, 10).map(item => `
+                  <tr>
+                    <td><span class="prio-badge prio-${escapeHtml(item.priority_level)}">${escapeHtml(item.priority_level)} (${item.priority_score})</span></td>
+                    <td><span class="roadmap-skill">${escapeHtml(item.skill)}</span><br/><span class="meta-line">${escapeHtml(item.category)}</span></td>
+                    <td><span class="type-pill ${item.requirement_type === "required" ? "required" : ""}">${escapeHtml(item.requirement_type)}</span></td>
+                    <td>
+                      <div class="roadmap-reason">${escapeHtml(item.reason)}</div>
+                      <span class="roadmap-action">Next step: ${escapeHtml(item.suggested_action)}</span>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const cand = data.candidate;
+      document.getElementById("candidateSnapshot").innerHTML = `
+        <div class="snapshot-list">
+          <div class="snapshot-item">
+            <div class="snapshot-key">Estimated experience</div>
+            <div class="snapshot-val">${cand.experience_years} year(s)</div>
+          </div>
+          <div class="snapshot-item">
+            <div class="snapshot-key">Degrees</div>
+            <div class="snapshot-val">${escapeHtml((cand.entities.degrees || []).join(", ") || "Unspecified")}</div>
+          </div>
+          <div class="snapshot-item">
+            <div class="snapshot-key">Normalized skills (${cand.skills.length})</div>
+            ${renderSkillTags(cand.skills)}
+          </div>
+          <div class="snapshot-item">
+            <div class="snapshot-key">Certifications</div>
+            <div class="snapshot-val">${escapeHtml((cand.entities.certifications || []).join(", ") || "None")}</div>
+          </div>
+        </div>
+      `;
+
+      const job = data.job;
+      document.getElementById("jobSnapshot").innerHTML = `
+        <div class="snapshot-list">
+          <div class="snapshot-item">
+            <div class="snapshot-key">Requested experience</div>
+            <div class="snapshot-val">${job.experience_explicit ? job.experience_years + "+ year(s)" : "Not specified"}</div>
+          </div>
+          <div class="snapshot-item">
+            <div class="snapshot-key">Requested degree</div>
+            <div class="snapshot-val">${escapeHtml((job.entities.degrees || []).join(", ") || "Unspecified")}</div>
+          </div>
+          <div class="snapshot-item">
+            <div class="snapshot-key">Required skills (${job.required_skills.length})</div>
+            ${renderSkillTags(job.required_skills)}
+          </div>
+          <div class="snapshot-item">
+            <div class="snapshot-key">Preferred skills (${job.preferred_skills.length})</div>
+            ${renderSkillTags(job.preferred_skills)}
+          </div>
+        </div>
+      `;
+
+      resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function handleFileUpload(inputEl, targetTextarea, hintEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      errorBox.textContent = "";
+      if (hintEl) hintEl.textContent = `Loaded: ${file.name}`;
+      if (/\.(txt|md|text)$/i.test(file.name)) {
+        targetTextarea.value = await file.text();
+        updateCharCounts();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const b64 = String(reader.result).split(",")[1] || "";
+        const resp = await fetch("/api/parse-upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: file.name, content_base64: b64 })
+        });
+        const payload = await resp.json();
+        if (!resp.ok) {
+          errorBox.textContent = payload.error || "Could not read file.";
+          if (hintEl) hintEl.textContent = "Upload failed";
+        } else {
+          targetTextarea.value = payload.text || "";
+          updateCharCounts();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("resumeFile").addEventListener("change", e => handleFileUpload(e.target, resumeEl, resumeFileHint));
+    document.getElementById("jdFile").addEventListener("change", e => handleFileUpload(e.target, jdEl, jdFileHint));
+
+    document.getElementById("loadSampleBtn").addEventListener("click", async () => {
+      errorBox.textContent = "";
+      try {
+        const resp = await fetch("/api/sample");
+        const data = await resp.json();
+        resumeEl.value = data.resume_text || "";
+        jdEl.value = data.jd_text || "";
+        resumeFileHint.textContent = "Sample: resume_ml_student.txt";
+        jdFileHint.textContent = "Sample: jd_ml_intern.txt";
+        updateCharCounts();
+      } catch (err) {
+        errorBox.textContent = "Could not load sample files from the local server.";
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      resumeEl.value = "";
+      jdEl.value = "";
+      document.getElementById("resumeFile").value = "";
+      document.getElementById("jdFile").value = "";
+      resumeFileHint.textContent = "No file selected";
+      jdFileHint.textContent = "No file selected";
+      errorBox.textContent = "";
+      document.getElementById("results").style.display = "none";
+      downloadJsonBtn.style.display = "none";
+      latestResult = null;
+      updateCharCounts();
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      errorBox.textContent = "";
+      const resume_text = resumeEl.value.trim();
+      const jd_text = jdEl.value.trim();
+      if (!resume_text || !jd_text) {
+        errorBox.textContent = "Please paste or upload both a resume and a job description.";
+        return;
+      }
+      analyzeBtn.disabled = true;
+      analyzeBtn.classList.add("loading");
+      analyzeBtnLabel.textContent = "Analyzing...";
+      try {
+        const resp = await fetch("/api/match", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resume_text, jd_text })
+        });
+        const data = await resp.json();
+        if (!resp.ok) errorBox.textContent = data.error || "Analysis failed.";
+        else renderResult(data);
+      } catch (err) {
+        errorBox.textContent = "Network error communicating with local HireMatch server.";
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.classList.remove("loading");
+        analyzeBtnLabel.textContent = "Analyze Match";
+      }
+    });
+
+    downloadJsonBtn.addEventListener("click", () => {
+      if (!latestResult) return;
+      const blob = new Blob([JSON.stringify(latestResult, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hirematch_report.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    updateCharCounts();
+  </script>
+</body>
+</html>

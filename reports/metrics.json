@@ -1,0 +1,73 @@
+{
+  "random_seed": 42,
+  "dataset": {
+    "num_resumes": 24,
+    "num_jobs": 12,
+    "num_pairs": 288,
+    "label_counts": {
+      "0_weak": 151,
+      "1_partial": 88,
+      "2_strong": 49
+    }
+  },
+  "validation_strategy": "GroupKFold (n_splits=4, grouped by job_id; strict unseen-job evaluation)",
+  "models": {
+    "TF-IDF Cosine": {
+      "ndcg@5": 0.9606,
+      "precision@3": 0.8889,
+      "recall@5": 0.9164,
+      "mrr": 0.9583,
+      "spearman": 0.7147,
+      "roc_auc": 0.979,
+      "pr_auc": 0.8891
+    },
+    "BM25 Baseline": {
+      "ndcg@5": 0.945,
+      "precision@3": 0.8611,
+      "recall@5": 0.9164,
+      "mrr": 0.9167,
+      "spearman": 0.7189,
+      "roc_auc": 0.9712,
+      "pr_auc": 0.8808
+    },
+    "Hybrid Logistic": {
+      "ndcg@5": 0.9747,
+      "precision@3": 0.9167,
+      "recall@5": 0.9283,
+      "mrr": 0.9583,
+      "spearman": 0.8312,
+      "roc_auc": 0.9945,
+      "pr_auc": 0.9753
+    },
+    "Hybrid Ridge": {
+      "ndcg@5": 0.985,
+      "precision@3": 0.9444,
+      "recall@5": 0.9449,
+      "mrr": 0.9583,
+      "spearman": 0.848,
+      "roc_auc": 0.9956,
+      "pr_auc": 0.9803
+    },
+    "Hybrid GBDT": {
+      "ndcg@5": 0.9442,
+      "precision@3": 0.8889,
+      "recall@5": 0.8914,
+      "mrr": 0.9375,
+      "spearman": 0.5531,
+      "roc_auc": 0.9918,
+      "pr_auc": 0.9618
+    }
+  },
+  "hybrid_logistic_weights": {
+    "tfidf_cosine": 0.5283,
+    "svd_cosine": 0.8145,
+    "bm25_norm": 0.1362,
+    "required_skill_coverage": 2.4648,
+    "preferred_skill_coverage": -0.5633,
+    "skill_jaccard": 0.5776,
+    "skill_idf_overlap": 1.1523,
+    "experience_ratio": 1.05,
+    "education_match": 0.0063,
+    "title_token_overlap": 0.0553
+  }
+}
